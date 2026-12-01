@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ASD Iwakuni — Parts Issue</title>
+  <script src="https://cloudflare.com"></script>
+  <style>
+    :root {
+      --navy: #0f2942;
+      --blue: #1d5fa7;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --border: #d0d7de;
+      --text: #1f2328;
+      --muted: #59636e;
+      --green: #1a7f37;
+      --red: #cf222e;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 12px; }
+    .container { max-width: 680px; margin: 0 auto 40px; }
+    header { background: var(--navy); color: #fff; padding: 16px; border-radius: 10px; margin-bottom: 12px; }
+    header h1 { margin: 0 0 6px; font-size: 1.25rem; }
+    header p { margin: 0; font-size: 0.85rem; opacity: 0.9; }
+    .meta-bar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; background: var(--card); padding: 10px 14px; border-radius: 8px; border: 1px solid var(--border); font-size: 0.85rem; margin-bottom: 12px; }
+    .badge { background: #ddf4ff; color: var(--blue); padding: 2px 8px; border-radius: 12px; font-weight: 600; }
+    .steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 14px; }
+    .step-tab { background: #e6ebf1; border: none; padding: 8px 4px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; color: var(--muted); cursor: pointer; text-align: center; }
+    .step-tab.active { background: var(--blue); color: #fff; }
+    .step-tab.done { background: #dafbe1; color: var(--green); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; display: none; }
+    .card.active { display: block; }
+    h2 { margin: 0 0 8px; font-size: 1.1rem; color: var(--navy); }
+    .subtext { font-size: 0.85rem; color: var(--muted); margin-bottom: 14px; }
+    .field { margin-bottom: 12px; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; }
+    .req { color: var(--red); }
+    input[type="text"], input[type="number"], input[type="email"], input[type="datetime-local"], select, textarea {
+      width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 1rem; background: #fff;
+    }
+    textarea { resize: vertical; min-height: 64px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 480px) { .row { grid-template-columns: 1fr; } }
+    .photo-box { border: 1px dashed var(--border); border-radius: 8px; padding: 12px; background: #fafbfc; margin-top: 8px; }
+    .photo-preview { max-width: 100%; max-height: 220px; display: none; margin: 8px 0; border-radius: 6px; border: 1px solid var(--border); }
+    .sig-wrap { border: 1px solid var(--border); border-radius: 8px; background: #fff; touch-action: none; position: relative; }
+    canvas { width: 100%; height: 170px; display: block; border-radius: 8px; cursor: crosshair; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 11px 16px; border-radius: 8px; border: none; font-size: 0.95rem; font-weight: 600; cursor: pointer; text-decoration: none; }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-success { background: var(--green); color: #fff; }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: #ffebe9; color: var(--red); padding: 6px 10px; font-size: 0.8rem; }
+    .btn-block { width: 100%; margin-bottom: 10px; }
+    .nav-btns { display: flex; justify-content: space-between; gap: 10px; margin-top: 18px; }
+    .summary-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-bottom: 14px; }
+    .summary-table td { padding: 6px 8px; border-bottom: 1px solid #eee; vertical-align: top; }
+    .summary-table td:first-child { font-weight: 600; width: 38%; color: var(--muted); }
+    .alert { padding: 12px; border-radius: 8px; font-size: 0.85rem; margin-bottom: 12px; }
+    .alert-success { background: #dafbe1; border: 1px solid #aceebb; color: #116329; }
+    .alert-info { background: #ddf4ff; border: 1px solid #b6e3ff; color: #0a3069; }
+    footer { font-size: 0.78rem; color: var(--muted); margin-top: 16px; line-height: 1.4; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>ASD Iwakuni — Parts Issue</h1>
+    <p>Follow the steps in order at the issue desk. Photos and signature are embedded into the PDF record.</p>
+  </header>
+
+  <div class="meta-bar">
+    <div>Record No: <strong id="recNo"></strong></div>
+    <div>Date: <strong id="recDate"></strong></div>
+    <div>Status: <span class="badge" id="recStatus">IN PROGRESS</span></div>
+  </div>
+
+  <div class="steps">
+    <button class="step-tab active" onclick="goStep(1)" id="tab1">1. Part</button>
+    <button class="step-tab" onclick="goStep(2)" id="tab2">2. Issue</button>
+    <button class="step-tab" onclick="goStep(3)" id="tab3">3. Sign</button>
+    <button class="step-tab" onclick="goStep(4)" id="tab4">4. DLR</button>
+    <button class="step-tab" onclick="goStep(5)" id="tab5">5. PDF</button>
+  </div>
+
+  <!-- STEP 1 -->
+  <div class="card active" id="step1">
+    <h2>Step 1 — Find the part</h2>
+    <p class="subtext">Pull the part from its location. Enter the NSN as it appears on the label, then photograph the part with its label visible.</p>
+
+    <div class="row">
+      <div class="field">
+        <label>NSN <span class="req">*</span> (13 digits, dashes kept)</label>
+        <input type="text" id="nsn" placeholder="e.g. 5310-01-234-5678" />
+      </div>
+      <div class="field">
+        <label>Nomenclature / Part Name <span class="req">*</span></label>
+        <input type="text" id="nomenclature" placeholder="e.g. VALVE, REGULATING" />
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label>Part Number</label>
+        <input type="text" id="partNumber" />
+      </div>
+      <div class="field">
+        <label>Serial Number (if serialized)</label>
+        <input type="text" id="serialNumber" />
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label>Location <span class="req">*</span></label>
+        <input type="text" id="location" placeholder="e.g. Bin A-12" />
+      </div>
+      <div class="row">
+        <div class="field">
+          <label>Qty to Issue <span class="req">*</span></label>
+          <input type="number" id="qty" value="1" min="1" />
+        </div>
+        <div class="field">
+          <label>Unit of Issue</label>
+          <select id="ui">
+            <option value="EA">EA</option>
+            <option value="KT">KT</option>
+            <option value="SE">SE</option>
+            <option value="PR">PR</option>
+            <option value="BX">BX</option>
+            <option value="CN">CN</option>
+            <option value="FT">FT</option>
+            <option value="YD">YD</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label>Condition of Part Issued</label>
+        <select id="conditionIssued">
+          <option value="RFI — Ready for Issue">RFI — Ready for Issue</option>
+          <option value="New">New</option>
+          <option value="Repaired / Overhauled">Repaired / Overhauled</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Is this a DLR item?</label>
+        <select id="isDlr" onchange="toggleDlrMode()">
+          <option value="No">No</option>
+          <option value="Yes — turn-in required">Yes — turn-in required (Step 4)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="photo-box">
+      <label>📷 Photo of the part (part + NSN/part label in one shot)</label>
+      <input type="file" accept="image/*" capture="environment" id="photoPartInput" onchange="handlePhoto(this, 'photoPart')" />
+      <img id="photoPartPreview" class="photo-preview" />
+      <button type="button" class="btn btn-danger" id="photoPartRemove" style="display:none;" onclick="removePhoto('photoPart')">Remove Photo</button>
+    </div>
+
+    <div class="nav-btns">
+      <span></span>
+      <button type="button" class="btn btn-primary" onclick="goStep(2)">Next: Issue details →</button>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="card" id="step2">
+    <h2>Step 2 — Issue details</h2>
+    <p class="subtext">Who is issuing the part, where it is coming from, and which customer is receiving it.</p>
+
+    <div class="row">
+      <div class="field">
+        <label>Issued From <span class="req">*</span></label>
+        <input type="text" id="issuedFrom" value="ASD Iwakuni" />
+      </div>
+      <div class="field">
+        <label>Date & Time of Issue</label>
+        <input type="datetime-local" id="issueDateTime" />
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label>Issued By — Name <span class="req">*</span></label>
+        <input type="text" id="issuedByName" />
+      </div>
+      <div class="field">
+        <label>Issued By — Rate / Rank</label>
+        <input type="text" id="issuedByRank" placeholder="e.g. LS2" />
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Issued To — Customer Unit / Squadron <span class="req">*</span></label>
+      <input type="text" id="customerUnit" placeholder="e.g. VFA-102 / VMFA-121" />
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label>Customer Name (Person Receiving) <span class="req">*</span></label>
+        <input type="text" id="customerName" oninput="syncSignerName()" />
+      </div>
+      <div class="field">
+        <label>Customer Rate / Rank</label>
